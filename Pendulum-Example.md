@@ -90,7 +90,7 @@ from the documentation about [body](https://mujoco.readthedocs.io/en/latest/XMLr
 > This element creates a geom, and attaches it rigidly to the body within which the geom is defined. Multiple geoms can be attached to the same body. At runtime they determine the appearance and collision properties of the body. At compile time they can also determine the inertial properties of the body, depending on the presence of the inertial element and the setting of the inertiafromgeom attribute of compiler. This is done by summing the masses and inertias of all geoms attached to the body with geom group in the range specified by the inertiagrouprange attribute of compiler. The geom masses and inertias are computed using the geom shape, a specified density or a geom mass which implies a density, and the assumption of uniform density.
 Geoms are not strictly required for physics simulation. One can create and simulate a model that only has bodies and joints. Such a model can even be visualized, using equivalent inertia boxes to represent bodies. Only contact forces would be missing from such a simulation. We do not recommend using such models, but knowing that this is possible helps clarify the role of bodies and geoms in MuJoCo.
 
-Inertial properties are computed from geoms at runtime, all we need to do is give it mass(assuming uniform density).
+Inertial properties are computed from geoms at runtime, all we need to do is give it mass(assuming uniform density). We add mass properties to the pendulum. _connecting_link mass = 0_ and _end_mass mass=1_
 
 ```xml
 <body name="link_1" pos="0 0 0" euler="90 0 0">
