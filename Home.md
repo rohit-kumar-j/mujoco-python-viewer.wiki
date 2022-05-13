@@ -1,7 +1,9 @@
 # mujoco-python-viewer extended
 
-!todo
+TODO:
+- [ ] [initial documentation from mujoco](https://mujoco.readthedocs.io/en/latest/overview.html?highlight=meter#units-are-undefined)
+- [ ] TOC
 
 ## TOC
 
-!todo
+
