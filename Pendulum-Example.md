@@ -10,29 +10,29 @@ From the official documentation on [units](https://mujoco.readthedocs.io/en/late
 Here we use the MKS system:
 meter, newton-meter, &theta;&deg; in degrees, seconds
 
-## The XML file
+## Initial setup
 
 A simple pendulum with a mass with a single-cylinder at its end 
 
 <details>
-    <summary>pendulum.xml</summary>
+    <summary>basic pendulum.xml</summary>
     
 ```xml
 <mujoco>
     <option gravity="0 0 0" timestep="0.002" />
     <asset>
-        <material name="blue_" rgba="0 0 1 1" />
+        <material name="blue" rgba="0 0 1 1" />
         <material name="green" rgba="0 1 0 1" />
-        <material name="red__" rgba="1 0 0 1" />
+        <material name="red" rgba="1 0 0 1" />
         <material name="white" rgba="1 1 1 1" />
     </asset>
     <worldbody>
-        <geom type="plane" size="10 10 0.1" pos="0 0 -3" rgba=".9 0 0 1" />
+        <geom type="plane" size="10 10 0.1" pos="0 0 -3" rgba=".3 .3 .3 1" />
         <light diffuse=".5 .5 .5" pos="0 0 3" dir="0 0 -1" />
-        <body name="link_1" pos="0 0 0">
+        <body name="link_1" pos="0 0 0" euler="90 0 0">
             <joint name="hinge_1" type="hinge" pos="0 0 0" axis="1 0 0" />
-            <geom name="connecting_link" type="cylinder" size=".2    2" pos="0 0 2" euler="0 0 0" material="red__" />
-            <geom name="end_mass" type="sphere" size=".25" pos="0 0 4" euler="0 90 0" material="red__" />
+            <geom name="connecting_link" type="cylinder" size=".1    2" pos="0 0 2" euler="0 0 0" material="red" />
+            <geom name="end_mass" type="sphere" size=".25" pos="0 0 4" euler="0 0 0" material="blue" />
         </body>
     </worldbody>
     <actuator>
@@ -44,3 +44,77 @@ A simple pendulum with a mass with a single-cylinder at its end
 ```
 
 </details>
+
+<details>
+    <summary>example script.py</summary>
+
+```python3
+import mujoco
+import mujoco_viewer
+
+model = mujoco.MjModel.from_xml_path("path_to.xml")
+data = mujoco.MjData(model)
+
+# create the viewer object
+viewer = mujoco_viewer.MujocoViewer(model, data)
+
+
+# simulate and render
+for _ in range(100000):
+    mujoco.mj_step(model, data)
+    print(data.qpos)
+    viewer.render()
+
+# close
+viewer.close()
+```
+
+</details>
+
+The script loads the following:
+
+<p align="center">
+    <img src="https://user-images.githubusercontent.com/37873142/168381128-ca632c54-e102-4097-8d67-fc4dbd93cc8b.png "width="500" />
+</p>
+
+In the above image, the created pendulum has this **center of mass** [M]:
+
+<p align="center">
+    <img src="https://user-images.githubusercontent.com/37873142/168382041-1e9da93d-86d5-48b7-9b00-8a021de789eb.png "width="500" />
+</p>
+
+from the documentation about [geoms](https://mujoco.readthedocs.io/en/latest/overview.html?highlight=meter#bodies-geoms-sites):
+> This is because only the geoms were used to (automatically) infer the inertial properties of the body. If we happen to know the latter, we can of course specify them directly. But it is often more convenient to let the model compiler infer this body properties from the geoms attached to it, using the assumption of uniform density (geom density can be specified in the XML; the default is the density of water).
+
+from the documentation about [body](https://mujoco.readthedocs.io/en/latest/XMLreference.html#body-geom):
+> This element creates a geom, and attaches it rigidly to the body within which the geom is defined. Multiple geoms can be attached to the same body. At runtime they determine the appearance and collision properties of the body. At compile time they can also determine the inertial properties of the body, depending on the presence of the inertial element and the setting of the inertiafromgeom attribute of compiler. This is done by summing the masses and inertias of all geoms attached to the body with geom group in the range specified by the inertiagrouprange attribute of compiler. The geom masses and inertias are computed using the geom shape, a specified density or a geom mass which implies a density, and the assumption of uniform density.
+Geoms are not strictly required for physics simulation. One can create and simulate a model that only has bodies and joints. Such a model can even be visualized, using equivalent inertia boxes to represent bodies. Only contact forces would be missing from such a simulation. We do not recommend using such models, but knowing that this is possible helps clarify the role of bodies and geoms in MuJoCo.
+
+Inertial properties are computed from geoms at runtime, all we need to do is give it mass(assuming uniform density).
+
+```xml
+<body name="link_1" pos="0 0 0" euler="90 0 0">
+     <joint name="hinge_1" type="hinge" pos="0 0 0" axis="1 0 0" />
+     <geom name="connecting_link" type="cylinder" size=".1    2" pos="0 0 2" euler="0 0 0" material="red" mass="0"/>
+     <geom name="end_mass" type="sphere" size=".25" pos="0 0 4" euler="0 0 0" material="blue" mass="1"/>
+</body>
+```
+
+The COM shifts:
+
+<p align="center">
+    <img src="https://user-images.githubusercontent.com/37873142/168384001-d790dfa3-28c5-4176-a89b-b0b18d205a78.png "width="500" />
+</p>
+
+This can be used further for meshes effectively as long as they have a uniform density. If densities are different, either put in the inertial elements in the boy tags:
+
+```xml
+<body>
+    <inertial ... />
+</body>
+```
+
+...or combine multiple meshes that have a uniform density as a composite (rather tedious).
+
+
+
