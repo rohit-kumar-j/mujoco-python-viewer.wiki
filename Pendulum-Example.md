@@ -2,13 +2,17 @@
 
 Create a simple pendulum to understand the units and a practical working control example of the implementation
 
-## The XML file
-TODO:
-- [ ] check the 1st step for errors
-- [ ] section with mass explanation
-- [ ] section with inital units
+## Prerequisites:
 
-A simple pendulum with a mass with a single cylinder at its end 
+From the official documentation on [units](https://mujoco.readthedocs.io/en/latest/overview.html?highlight=meter#units-are-undefined):
+> In MuJoCo basic physical units are undefined. The user may interpret the system of units as they choose, as long as it is consistent. To understand this, consider an example: the dynamics of a 1 Meter spaceship that weighs 1 Kg and has a 1 Newton thruster are the same as those of a 1 cm spaceship that weighs 1 gram and has a 1 dyn thruster.
+
+Here we use the MKS system:
+meter, newton-meter, &theta;&deg; in degrees, seconds
+
+## The XML file
+
+A simple pendulum with a mass with a single-cylinder at its end 
 
 <details>
     <summary>pendulum.xml</summary>
