@@ -1,8 +1,6 @@
-# Pendulum Example (Draft)
-
 Create a simple pendulum to understand the units and a practical working control example of the implementation
 
-## Prerequisites:
+# Prerequisites :
 
 From the official documentation on [units](https://mujoco.readthedocs.io/en/latest/overview.html?highlight=meter#units-are-undefined):
 > In MuJoCo basic physical units are undefined. The user may interpret the system of units as they choose, as long as it is consistent. To understand this, consider an example: the dynamics of a 1 Meter spaceship that weighs 1 Kg and has a 1 Newton thruster are the same as those of a 1 cm spaceship that weighs 1 gram and has a 1 dyn thruster.
@@ -10,7 +8,7 @@ From the official documentation on [units](https://mujoco.readthedocs.io/en/late
 Here we use the MKS system:
 meter, newton-meter, &theta;&deg; in degrees, seconds
 
-## Initial setup
+# Initial setup
 
 A simple pendulum with a mass with a single-cylinder at its end 
 
@@ -22,9 +20,7 @@ A simple pendulum with a mass with a single-cylinder at its end
     <option gravity="0 0 0" timestep="0.002" />
     <asset>
         <material name="blue" rgba="0 0 1 1" />
-        <material name="green" rgba="0 1 0 1" />
         <material name="red" rgba="1 0 0 1" />
-        <material name="white" rgba="1 1 1 1" />
     </asset>
     <worldbody>
         <geom type="plane" size="10 10 0.1" pos="0 0 -3" rgba=".3 .3 .3 1" />
@@ -35,11 +31,6 @@ A simple pendulum with a mass with a single-cylinder at its end
             <geom name="end_mass" type="sphere" size=".25" pos="0 0 4" euler="0 0 0" material="blue" />
         </body>
     </worldbody>
-    <actuator>
-        <motor name="hinge_1" joint="hinge_1" forcelimited="true" forcerange="-1000 1000" /> <!-- gear="1"  -->
-        <position name="position_servo" joint="hinge_1" kp="100" />
-        <velocity name="velocity_servo" joint="hinge_1" kv="100" />
-    </actuator>
 </mujoco>
 ```
 
@@ -116,5 +107,19 @@ This can be used further for meshes effectively as long as they have a uniform d
 
 ...or combine multiple meshes that have a uniform density as a composite (rather tedious).
 
+# Actuators
 
+The next step towards control is specifying the actuator capabilities at the joints. We insert this into `<mujoco></mujoco>`:
 
+```xml
+<actuator>
+    <motor name="hinge_1_actuator" joint="hinge_1" forcelimited="true" forcerange="-0.5 0.5" />
+</actuator>
+```
+
+For [`forcelimited` and `forcerange`](https://mujoco.readthedocs.io/en/latest/XMLreference.html#actuator-general):
+
+> forcelimited: [false, true], “false”:   If true, the force output of this actuator is automatically clamped to forcerange at runtime. If false, force output clamping is disabled.
+
+> forcerange: real(2), “0 0”
+Range for clamping the force output. The compiler expects the first value to be no greater than the second value.
