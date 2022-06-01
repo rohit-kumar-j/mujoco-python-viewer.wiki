@@ -123,3 +123,32 @@ For [`forcelimited` and `forcerange`](https://mujoco.readthedocs.io/en/latest/XM
 
 > forcerange: real(2), “0 0”
 Range for clamping the force output. The compiler expects the first value to be no greater than the second value.
+
+`forcerange` limits the torque applied to the joint, this can be accessed by `data.xfrc_applied`:
+
+## Static Equilibrium
+Let us replicate the following situation:
+
+![image](https://user-images.githubusercontent.com/37873142/171344483-f27061ac-66c5-4a5a-b7b8-708c5687d9c6.png)
+
+The system is in static equilibrium and there is only a positive torque being applied to the joint irrespective of the position. If the arm is below the position, the torque acts as a restoring force, but if the arm is above the horizontal, the torque acts to destabilize the arm by accelerating it:
+
+![image](https://user-images.githubusercontent.com/37873142/171333576-61280841-e73c-44e1-b159-1e6f4d2468ac.png)
+
+Change the force range in xml file to:
+```xml
+forcerange="-39.24 39.24"
+```
+
+And add this to the simulation loop
+
+```python
+data.qfrc_applied[0] = -10.0 # from -forcerange to +forcerange
+```
+The output will be similar to this: (The below image is running at 8x real-time speed to show the oscillations)
+
+![reduced_oscillations](https://user-images.githubusercontent.com/37873142/171342546-6d8b68d2-81c3-4c10-b41b-4970cbaddca8.gif)
+
+The motion of the pendulum as the torque of 10Nm is applied and it stays oscillates in the equilibrium position. If we make `data.qfrc_applied[0] = -39.24`, the pendulum will stay in the horizontal position until we disturb it or the solver pushes it to instability over time. The gif below shows the instability due to angular velocity and stability due to restoring force _just below horizontal_.
+
+![max_eqm_torque](https://user-images.githubusercontent.com/37873142/171343923-22516b77-9769-423b-8dc4-d24bb29bf1ec.gif)
