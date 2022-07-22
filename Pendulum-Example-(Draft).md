@@ -124,7 +124,7 @@ For [`forcelimited` and `forcerange`](https://mujoco.readthedocs.io/en/latest/XM
 > forcerange: real(2), “0 0”
 Range for clamping the force output. The compiler expects the first value to be no greater than the second value.
 
-`forcerange` limits the torque applied to the joint, this can be accessed by `data.xfrc_applied`:
+`forcerange` limits the torque applied to the joint, this can be accessed by `data.qfrc_applied`:
 
 ## Static Equilibrium
 Let us replicate the following situation:
